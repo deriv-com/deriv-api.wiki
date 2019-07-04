@@ -22,7 +22,7 @@
       - [Create a datepicker for forward starting sessions](#create-a-datepicker-for-forward-starting-sessions)
     - [Examples with more details](#examples-with-more-details)
       - [An account object](#an-account-object)
-      - [Create an underlying and get all the ticksHistory for showing on a chart](#create-an-underlying-and-get-all-the-tickshistory-for-showing-on-a-chart)
+      - [Create an underlying and get all the ticks history for showing on a chart](#create-an-underlying-and-get-all-the-ticks-history-for-showing-on-a-chart)
       - [Create a contract if trading is allowed for an underlying](#create-a-contract-if-trading-is-allowed-for-an-underlying)
   - [UML diagram of classes](#uml-diagram-of-classes)
 
@@ -125,7 +125,7 @@ contract.onUpdate().subscribe(contract => {
 const underlying = await api.underlying('R_100');
 
 // You can also call ticks and candles related calls on an underlying instance
-const ticksHistory = await underlying.ticksHistory();
+const ticks = await underlying.ticks();
 
 // You can create a contract from an underlying
 const contract = await underlying.contract(contractOptions);
@@ -224,12 +224,12 @@ balance.onUpdate(balance => {
 });
 ```
 
-### Create an underlying and get all the ticksHistory for showing on a chart
+### Create an underlying and get all the ticks history for showing on a chart
 
 ```js
 const underlying = await api.underlying('R_100');
 
-const history = await underlying.ticksHistory(tick => {
+const history = await underlying.ticks(tick => {
     // Update chart info with the new ticks
     chart.show(tick);
 });
