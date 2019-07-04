@@ -1,3 +1,32 @@
+# Table of contents
+
+  - [Deriv API](#deriv-api)
+    - [API instantiation](#api-instantiation)
+      - [Examples](#examples)
+        - [Passing a `connection`](#passing-a-connection)
+        - [With endpoint and appId](#with-endpoint-and-appid)
+    - [API Methods](#api-methods)
+        - [ticks and ticksHistory](#ticks-and-tickshistory)
+        - [candles and candlesHistory](#candles-and-candleshistory)
+        - [contract](#contract)
+        - [underlying](#underlying)
+        - [account](#account)
+        - [assets](#assets)
+  - [Usage examples](#usage-examples)
+    - [Short examples](#short-examples)
+      - [Authenticate to an account using oauth token](#authenticate-to-an-account-using-oauth-token)
+      - [Get all the assets info](#get-all-the-assets-info)
+      - [Ask for an specific underlying](#ask-for-an-specific-underlying)
+      - [Get a contract group by its name](#get-a-contract-group-by-its-name)
+      - [Get supported durations for a contract group](#get-supported-durations-for-a-contract-group)
+      - [Create a datepicker for forward starting sessions](#create-a-datepicker-for-forward-starting-sessions)
+    - [Examples with more details](#examples-with-more-details)
+      - [An account object](#an-account-object)
+      - [Create an underlying and get all the ticksHistory for showing on a chart](#create-an-underlying-and-get-all-the-tickshistory-for-showing-on-a-cha
+rt)
+      - [Create a contract if trading is allowed for an underlying](#create-a-contract-if-trading-is-allowed-for-an-underlying)
+  - [UML diagram of classes](#uml-diagram-of-classes)
+
 # Deriv API
 
 ## API instantiation
