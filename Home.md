@@ -14,7 +14,7 @@
         - [assets](#assets)
   - [Usage examples](#usage-examples)
     - [Short examples](#short-examples)
-      - [Authenticate to an account using oauth token](#authenticate-to-an-account-using-oauth-token)
+      - [Authenticate to an account using token](#authenticate-to-an-account-using-token)
       - [Get all the assets info](#get-all-the-assets-info)
       - [Ask for an specific underlying](#ask-for-an-specific-underlying)
       - [Get a contract group by its name](#get-a-contract-group-by-its-name)
@@ -132,7 +132,7 @@ if (!assets.underlyings.R_100.isTradingSuspended) {
 const api = new DerivAPI(/* options here */);
 ```
 
-### Authenticate to an account using oauth token
+### Authenticate to an account using token
 
 ```js
 const accout = await api.account('YourToken');
