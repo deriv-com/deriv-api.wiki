@@ -22,8 +22,7 @@
       - [Create a datepicker for forward starting sessions](#create-a-datepicker-for-forward-starting-sessions)
     - [Examples with more details](#examples-with-more-details)
       - [An account object](#an-account-object)
-      - [Create an underlying and get all the ticksHistory for showing on a chart](#create-an-underlying-and-get-all-the-tickshistory-for-showing-on-a-cha
-rt)
+      - [Create an underlying and get all the ticksHistory for showing on a chart](#create-an-underlying-and-get-all-the-tickshistory-for-showing-on-a-chart)
       - [Create a contract if trading is allowed for an underlying](#create-a-contract-if-trading-is-allowed-for-an-underlying)
   - [UML diagram of classes](#uml-diagram-of-classes)
 
