@@ -64,7 +64,11 @@ the requested data immediately.
 ```js
 const history = await api.ticksHistory('R_100'); // Get a list of ticks
 
-api.ticks('R_100').subscribe(tick => console.log('Tick: %s', tick.bid.pipSized));
+// Observable
+api.ticks('R_100').subscribe(tick => console.log('New tick: %s', tick.bid.pipSized));
+
+// With callback
+api.ticks('R_100', tick => console.log('New tick: %s', tick.bid.pipSized));
 ```
 
 #### candles and candlesHistory
@@ -73,6 +77,8 @@ api.ticks('R_100').subscribe(tick => console.log('Tick: %s', tick.bid.pipSized))
 const history = await api.candlesHistory('R_100'); // Get a list of 1min candles
 
 api.candles('R_100').subscribe(candle => console.log('Candle close: %s', candle.close.pipSized));
+
+api.candles('R_100', candle => { console.log('Candle close: %s', candle.close.pipSized) })
 ```
 
 #### contract
