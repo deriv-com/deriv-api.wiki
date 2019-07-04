@@ -6,8 +6,8 @@
         - [Passing a `connection`](#passing-a-connection)
         - [With endpoint and appId](#with-endpoint-and-appid)
     - [API Methods](#api-methods)
-        - [ticks and ticksHistory](#ticks-and-tickshistory)
-        - [candles and candlesHistory](#candles-and-candleshistory)
+        - [ticks](#ticks)
+        - [candles](#candles)
         - [contract](#contract)
         - [underlying](#underlying)
         - [account](#account)
@@ -43,41 +43,62 @@ drops (cause API doesn't know how to create the same connection).
 
 ```js
 const connection = new WebSocket('wss://frontend.binaryws.com/websockets/v3?l=EN&app_id=1234');
-const api = new DerivAPI({ connection })
+const api = new DerivAPI({ connection });
 ```
 
 #### With endpoint and appId
 
 ```js
-const api = new DerivAPI({ endpoint: 'frontend.binaryws.com', lang: 'EN', appId: 1234 })
+const api = new DerivAPI({ endpoint: 'frontend.binaryws.com', lang: 'EN', appId: 1234 });
 ```
 
 ## API Methods
 
-All API methods are asynchronous, meaning that they either return a `Promise` or
-an `Observable` depending on the usage. But you should not expect them to return
-the requested data immediately.
+All API methods are asynchronous, they return a `Promise` that will resolve to
+an abstract object with the requested data and `onUpdate()` which receives the
+updated instance on every update of that object either through a callback
+passed to `onUpdate()` or as an observer listening on the observable returned
+by `onUpdate()` (if no callback is specified).
 
-#### ticks and ticksHistory
+#### ticks
 
 ```js
-const history = await api.ticksHistory('R_100'); // Get a list of ticks
+const range = { start: await api.time - 10, end: await api.time };
 
-// Observable
-api.ticks('R_100').subscribe(tick => console.log('New tick: %s', tick.bid.pipSized));
+// a ticks object you can get the ticks from or listen to updates
+const ticks = await api.ticks('R_100');
 
-// With callback
-api.ticks('R_100', tick => console.log('New tick: %s', tick.bid.pipSized));
+// By default the last 1000 ticks
+const listOfTicks = ticks.history();
+const listOfOldTicks = ticks.history(range);
+
+// Get the tick updates with a callback
+ticks.onUpdate(tick => /* updates for the ticks */);
+
+
+// Get the tick updates with an observable
+ticks.onUpdate().subscribe(tick => /* updates for the ticks */);
+
+// Returns once it has the old ticks specified by range
+const oldTicks = await api.ticks('R_100', tick => /* listen to updates */, range);
+
+const oldTicksList = oldTicks.history();
+
+oldTicks.onUpdate(); // a stream of updates 
 ```
 
-#### candles and candlesHistory
+#### candles
 
 ```js
-const history = await api.candlesHistory('R_100'); // Get a list of 1min candles
+// Same as ticks, default is the last 1000 1min candle
+// either 'R_100' or { symbol: 'R_100', granularity: ... }
+const candles = await api.candles('R_100');
 
-api.candles('R_100').subscribe(candle => console.log('Candle close: %s', candle.close.pipSized));
+const candle = candles.history()[-1] // current
 
-api.candles('R_100', candle => { console.log('Candle close: %s', candle.close.pipSized) })
+candles.onUpdate(candle => {
+    chart.add(candle);
+})
 ```
 
 #### contract
@@ -89,6 +110,12 @@ const contract = await api.contract({
     duration: 1,
     durationUnit: 't',
     ...contractOptions
+});
+
+contract.onUpdate().subscribe(contract => {
+    if (contract.isSold) {
+        sellPopUp.set(contract);
+    }
 });
 ```
 
