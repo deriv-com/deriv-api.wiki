@@ -235,8 +235,12 @@ if (underlying.isTradingSuspended) {
 
 Each font face indicates a different type of field:
 
-*Bold*: a link to another class object(s)
+**Bold**: a link to another class object(s)
+
 _Italic_: accessors (the property is calculated from other properties)
+
 endingWithParenthesis(): A method name, usually doing some action on the object
+
 normalProperties: The camel case name of a property stored on the object
 
+![Deriv API UML Diagram](https://github.com/binary-com/deriv-api/wiki/files/Deriv%20API%20UML.png)
