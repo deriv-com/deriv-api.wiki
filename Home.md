@@ -214,4 +214,4 @@ endingWithParenthesis(): A method name, usually doing some action on the object
 
 normalProperties: The camel case name of a property stored on the object
 
-![Deriv API UML Diagram](https://github.com/binary-com/deriv-api/wiki/files/Deriv API UML.png)
+![Deriv API UML Diagram](https://github.com/binary-com/deriv-api/wiki/files/Deriv%20API%20UML.png)
