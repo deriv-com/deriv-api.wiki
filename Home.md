@@ -66,11 +66,11 @@ by `onUpdate()` (if no callback is specified).
 const range = { start: await api.time - 10, end: await api.time };
 
 // a ticks object you can get the ticks from or listen to updates
-const ticks = await api.ticks('R_100');
+const ticks = await api.tickStream('R_100');
 
 // By default the last 1000 ticks
-const listOfTicks = ticks.history();
-const listOfOldTicks = ticks.history(range);
+const listOfTicks = ticks.list;
+const listOfOldTicks = await ticks.history(range);
 
 // Get the tick updates with a callback
 ticks.onUpdate(tick => /* updates for the ticks */);
@@ -78,13 +78,6 @@ ticks.onUpdate(tick => /* updates for the ticks */);
 
 // Get the tick updates with an observable
 ticks.onUpdate().subscribe(tick => /* updates for the ticks */);
-
-// Returns once it has the old ticks specified by range
-const oldTicks = await api.ticks('R_100', tick => /* listen to updates */, range);
-
-const oldTicksList = oldTicks.history();
-
-oldTicks.onUpdate(); // a stream of updates 
 ```
 
 #### candles
@@ -92,9 +85,9 @@ oldTicks.onUpdate(); // a stream of updates
 ```js
 // Same as ticks, default is the last 1000 1min candle
 // either 'R_100' or { symbol: 'R_100', granularity: ... }
-const candles = await api.candles('R_100');
+const candles = await api.candleStream('R_100');
 
-const candle = candles.history()[-1] // current
+const candle = candles.list.slice(-1)[0] // current
 
 candles.onUpdate(candle => {
     chart.add(candle);
@@ -125,7 +118,7 @@ contract.onUpdate().subscribe(contract => {
 const underlying = await api.underlying('R_100');
 
 // You can also call ticks and candles related calls on an underlying instance
-const ticks = await underlying.ticks();
+const ticks = await underlying.tickStream();
 
 // You can create a contract from an underlying
 const contract = await underlying.contract(contractOptions);
@@ -145,7 +138,7 @@ const contract = await account.contract(contractOptions);
 
 ```js
 const assets = await api.assets();
-if (!assets.underlyings.R_100.isTradingSuspended) {
+if (!assets.underlyings.find(u => u.symbol === 'R_100').isTradingSuspended) {
     const contract = api.contract(contractOptions);
     // The rest
 }
@@ -200,7 +193,7 @@ const { forwardSessions } = callput;
 
 const [ firstSession ] = forwardSessions;
 
-const $el = <input type="date" value={await api.time} min={firstSession.open} max={firstSession.close}>
+const $el = <input type="date" value={await api.time} min={firstSession.open.value} max={firstSession.close.value}>
 ```
 
 ## Examples with more details
@@ -211,7 +204,7 @@ const $el = <input type="date" value={await api.time} min={firstSession.open} ma
 const account = await api.account('YourToken');
 
 // Loop through all associated accounts and print whether they're virtual
-account.user.accounts.forEach(u => {
+account.siblings.forEach(u => {
     console.log('Is %s virtual? %s', u.loginid, u.isVirtual);
 });
 
@@ -229,19 +222,21 @@ balance.onUpdate(balance => {
 ```js
 const underlying = await api.underlying('R_100');
 
-const history = await underlying.ticks(tick => {
+const ticks = await underlying.tickStream();
+
+ticks.onUpdate(tick => {
     // Update chart info with the new ticks
     chart.show(tick);
 });
 
 // Initialize the chart with the list of ticks available
-chart.init(history);
+chart.init(ticks.list);
 ```
 
 ### Create a contract if trading is allowed for an underlying
 
 ```js
-const underlying = api.underlying('R_100');
+const underlying = await api.underlying('R_100');
 
 if (underlying.isTradingSuspended) {
     console.log('Trading is suspended for %s', underlying.name.full);
@@ -250,7 +245,7 @@ if (underlying.isTradingSuspended) {
     const callput = underlying.contractGroups.callput;
 
     // Get the duration allowed for tick contracts
-    const { min: duration, unit: durationUnit } = callput.duration.tick;
+    const { value: duration, unit: durationUnit } = callput.durations.tick.min;
 
     const [contractType] = callput.contractTypes;
 
@@ -269,10 +264,8 @@ Each font face indicates a different type of field:
 
 **Bold**: a link to another class object(s)
 
-_Italic_: accessors (the property is calculated from other properties)
-
 endingWithParenthesis(): A method name, usually doing some action on the object
 
-normalProperties: The camel case name of a property stored on the object
+normalProperties: The camel case name of a property accessible from the object
 
 ![Deriv API UML Diagram](https://github.com/binary-com/deriv-api/wiki/files/Deriv%20API%20UML.png)
