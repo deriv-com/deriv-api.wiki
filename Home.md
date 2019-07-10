@@ -6,8 +6,8 @@
         - [Passing a `connection`](#passing-a-connection)
         - [With endpoint and appId](#with-endpoint-and-appid)
     - [API Methods](#api-methods)
-        - [ticks](#ticks)
-        - [candles](#candles)
+        - [tickStream](#tickstream)
+        - [candleStream](#candlestream)
         - [contract](#contract)
         - [underlying](#underlying)
         - [account](#account)
@@ -60,7 +60,7 @@ updated instance on every update of that object either through a callback
 passed to `onUpdate()` or as an observer listening on the observable returned
 by `onUpdate()` (if no callback is specified).
 
-#### ticks
+#### tickStream
 
 ```js
 const range = { start: await api.time - 10, end: await api.time };
@@ -80,7 +80,7 @@ ticks.onUpdate(tick => /* updates for the ticks */);
 ticks.onUpdate().subscribe(tick => /* updates for the ticks */);
 ```
 
-#### candles
+#### candleStream
 
 ```js
 // Same as ticks, default is the last 1000 1min candle
@@ -132,6 +132,10 @@ const balance = account.balance;
 
 // You can create a contract from an account instance
 const contract = await account.contract(contractOptions);
+
+const transactionStream = await account.transactionStream();
+
+transactionStream.onUpdate(console.log)
 ```
 
 #### assets
@@ -139,7 +143,7 @@ const contract = await account.contract(contractOptions);
 ```js
 const assets = await api.assets();
 if (!assets.underlyings.find(u => u.symbol === 'R_100').isTradingSuspended) {
-    const contract = api.contract(contractOptions);
+    const contract = await api.contract(contractOptions);
     // The rest
 }
 ```
@@ -249,7 +253,7 @@ if (underlying.isTradingSuspended) {
 
     const [contractType] = callput.contractTypes;
 
-    const contract = api.contract({
+    const contract = await api.contract({
         symbol: underlying.symbol,
         contractType,
         duration,
