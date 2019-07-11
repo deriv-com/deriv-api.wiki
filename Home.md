@@ -4,7 +4,7 @@
     - [API instantiation](#api-instantiation)
       - [Examples](#examples)
         - [Passing a `connection`](#passing-a-connection)
-        - [With endpoint and appId](#with-endpoint-and-appid)
+        - [With endpoint and app_id](#with-endpoint-and-app-id)
     - [API Methods](#api-methods)
         - [tickStream](#tickstream)
         - [candleStream](#candlestream)
@@ -12,7 +12,7 @@
         - [underlying](#underlying)
         - [account](#account)
         - [assets](#assets)
-        - [websiteStatus](#websiteStatus)
+        - [websiteStatusStream](#websitestatusstream)
   - [Usage examples](#usage-examples)
     - [Short examples](#short-examples)
       - [Authenticate to an account using token](#authenticate-to-an-account-using-token)
@@ -32,7 +32,7 @@
 ## API instantiation
 
 You can either create an instance of `WebSocket` and pass it as `connection` or
-pass the `endpoint` and `appId` to the constructor to create the connection for
+pass the `endpoint` and `app_id` to the constructor to create the connection for
 you.
 
 If you pass the `connection` it's up to you to reconnect in case the connection
@@ -47,10 +47,10 @@ const connection = new WebSocket('wss://frontend.binaryws.com/websockets/v3?l=EN
 const api = new DerivAPI({ connection });
 ```
 
-#### With endpoint and appId
+#### With endpoint and app_id
 
 ```js
-const api = new DerivAPI({ endpoint: 'frontend.binaryws.com', lang: 'EN', appId: 1234 });
+const api = new DerivAPI({ endpoint: 'frontend.binaryws.com', lang: 'EN', app_id: 1234 });
 ```
 
 ## API Methods
@@ -70,8 +70,8 @@ const range = { start: await api.time - 10, end: await api.time };
 const ticks = await api.tickStream('R_100');
 
 // By default the last 1000 ticks
-const listOfTicks = ticks.list;
-const listOfOldTicks = await ticks.history(range);
+const list_of_ticks = ticks.list;
+const list_of_old_ticks = await ticks.history(range);
 
 // Get the tick updates with a callback
 ticks.onUpdate(tick => /* updates for the ticks */);
@@ -99,16 +99,16 @@ candles.onUpdate(candle => {
 
 ```js
 const contract = await api.contract({
-    contractType: 'call',
+    contract_type: 'call',
     symbol: 'R_100',
     duration: 1,
-    durationUnit: 't',
-    ...contractOptions
+    duration_unit: 't',
+    ...contract_options
 });
 
 contract.onUpdate().subscribe(contract => {
-    if (contract.isSold) {
-        sellPopUp.set(contract);
+    if (contract.is_sold) {
+        sell_pop_up.set(contract);
     }
 });
 ```
@@ -122,7 +122,7 @@ const underlying = await api.underlying('R_100');
 const ticks = await underlying.tickStream();
 
 // You can create a contract from an underlying
-const contract = await underlying.contract(contractOptions);
+const contract = await underlying.contract(contract_options);
 ```
 
 #### account
@@ -132,29 +132,29 @@ const account = await api.account('AccountToken');
 const balance = account.balance;
 
 // You can create a contract from an account instance
-const contract = await account.contract(contractOptions);
+const contract = await account.contract(contract_options);
 
-const transactionStream = await account.transactionStream();
+const transaction_stream = await account.transactionStream();
 
-transactionStream.onUpdate(console.log)
+transaction_stream.onUpdate(console.log)
 ```
 
 #### assets
 
 ```js
 const assets = await api.assets();
-if (!assets.underlyings.find(u => u.symbol === 'R_100').isTradingSuspended) {
-    const contract = await api.contract(contractOptions);
+if (!assets.underlyings.find(u => u.symbol === 'R_100').is_trading_suspended) {
+    const contract = await api.contract(contract_options);
     // The rest
 }
 ```
 
-#### websiteStatus
+#### websiteStatusStream
 
 ```js
-const websiteStatus = await api.websiteStatus();
+const website_status_stream = await api.websiteStatusStream();
 
-websiteStatus.onUpdate(({ status, isWebsiteUp, limits }) => {
+website_status_stream.onUpdate(({ status, is_website_up, limits }) => {
     console.log(`Website is ${status}`);
 
     console.log('limits: %s', limits);
@@ -180,7 +180,7 @@ const accout = await api.account('YourToken');
 ```js
 const assets = await api.assets();
 
-assets.openMarkets.forEach(market => {
+assets.open_markets.forEach(market => {
     console.log('Market %s is open', market.name.full);
 });
 ```
@@ -194,23 +194,23 @@ const underlying = await api.underlying('R_100');
 ### Get a contract group by its name
 
 ```js
-const { callput } = underlying.contractGroups;
+const { callput } = underlying.contract_groups;
 ```
 
 ### Get supported durations for a contract group
 
 ```js
-const { min: duration, unit: durationUnit } = callput.duration.tick;
+const { min: duration, unit: duration_unit } = callput.duration.tick;
 ```
 
 ### Create a datepicker for forward starting sessions
 
 ```js
-const { forwardSessions } = callput;
+const { forward_sessions } = callput;
 
-const [ firstSession ] = forwardSessions;
+const [ first_session ] = forwardSessions;
 
-const $el = <input type="date" value={await api.time} min={firstSession.open.value} max={firstSession.close.value}>
+const $el = <input type="date" value={await api.time} min={first_session.open.value} max={first_session.close.value}>
 ```
 
 ## Examples with more details
@@ -222,7 +222,7 @@ const account = await api.account('YourToken');
 
 // Loop through all associated accounts and print whether they're virtual
 account.siblings.forEach(u => {
-    console.log('Is %s virtual? %s', u.loginid, u.isVirtual);
+    console.log('Is %s virtual? %s', u.loginid, u.is_virtual);
 });
 
 const sibling = await account.siblings[0].switch();
@@ -259,22 +259,22 @@ chart.init(ticks.list);
 ```js
 const underlying = await api.underlying('R_100');
 
-if (underlying.isTradingSuspended) {
+if (underlying.is_trading_suspended) {
     console.log('Trading is suspended for %s', underlying.name.full);
 } else {
     // Get the contract group for Rise/Fall
-    const callput = underlying.contractGroups.callput;
+    const callput = underlying.contract_groups.callput;
 
     // Get the duration allowed for tick contracts
-    const { value: duration, unit: durationUnit } = callput.durations.tick.min;
+    const { value: duration, unit: duration_unit } = callput.durations.tick.min;
 
-    const [contractType] = callput.contractTypes;
+    const [contract_type] = callput.contract_types;
 
     const contract = await api.contract({
         symbol: underlying.symbol,
-        contractType,
+        contract_type,
         duration,
-        durationUnit,
+        duration_unit,
     });
 }
 ```
@@ -287,6 +287,6 @@ Each font face indicates a different type of field:
 
 endingWithParenthesis(): A method name, usually doing some action on the object
 
-normalProperties: The camel case name of a property accessible from the object
+normal_properties: The snake case name of a property accessible from the object
 
 ![Deriv API UML Diagram](https://github.com/binary-com/deriv-api/wiki/files/Deriv%20API%20UML.png)
