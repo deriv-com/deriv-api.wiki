@@ -12,6 +12,7 @@
         - [underlying](#underlying)
         - [account](#account)
         - [assets](#assets)
+        - [websiteStatus](#websiteStatus)
   - [Usage examples](#usage-examples)
     - [Short examples](#short-examples)
       - [Authenticate to an account using token](#authenticate-to-an-account-using-token)
@@ -148,6 +149,18 @@ if (!assets.underlyings.find(u => u.symbol === 'R_100').isTradingSuspended) {
 }
 ```
 
+#### websiteStatus
+
+```js
+const websiteStatus = await api.websiteStatus();
+
+websiteStatus.onUpdate(({ status, isWebsiteUp, limits }) => {
+    console.log(`Website is ${status}`);
+
+    console.log('limits: %s', limits);
+})
+```
+
 # Usage examples
 
 ## Short examples
@@ -212,12 +225,16 @@ account.siblings.forEach(u => {
     console.log('Is %s virtual? %s', u.loginid, u.isVirtual);
 });
 
-const balance = account.balance;
+const sibling = await account.siblings[0].switch();
 
-console.log('%s has %s %s', account.loginid, balance.currency, balance.format);
+// account.balance is not available anymore.
 
-balance.onUpdate(balance => {
-    console.log('%s has now %s %s', account.loginid, balance.currency, balance.format);
+const balance = sibling.balance;
+
+console.log('%s has %s %s', sibling.loginid, balance.currency, balance.format);
+
+balance.onUpdate(({ account: { loginid }, currency, format }) => {
+    console.log('%s has now %s %s', loginid, currency, format);
 });
 ```
 
