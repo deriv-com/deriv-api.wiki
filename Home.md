@@ -92,7 +92,7 @@ const account = await api.acccount(token);
 const { loginid, email } = account;
 
 // Account also provides a balance stream
-const balance_stream = await account.balance;
+const balance_stream = await account.balance();
 ```
 
 ### Low-level API
