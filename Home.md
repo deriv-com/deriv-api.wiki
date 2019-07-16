@@ -5,6 +5,9 @@
       - [Examples](#examples)
         - [Passing a `connection`](#passing-a-connection)
         - [With endpoint and app_id](#with-endpoint-and-app-id)
+    - [Asynchronous Requests](#asynchronous-requests)
+      - [High-level API](#high-level-api)
+      - [Low-level API](#low-level-api)
     - [API Methods](#api-methods)
         - [tickStream](#tickstream)
         - [candleStream](#candlestream)
@@ -51,6 +54,54 @@ const api = new DerivAPI({ connection });
 
 ```js
 const api = new DerivAPI({ endpoint: 'frontend.binaryws.com', lang: 'EN', app_id: 1234 });
+```
+
+## Asynchronous Requests
+
+### High-level API
+
+This level of API provides abstract objects that are populated using the data received from one or more calls to the WebSocket API. The advantage of using these objects is that they're not expected to change after the underlying API calls are changed.
+
+They're also designed to be usable by the Front-end applications and hide many complexities of dealing with data and call handling.
+
+There are two types of abstract objects you can request from the API, `Immutable` and `Stream`, the main difference is that `Streams` provide `onUpdate` to subscribe to changes: 
+
+```javascript
+// Request the balance stream from the API
+const balance = await account.balanceStream();
+
+el_balance_view.setBalance(`${balance.currency} ${balance.format}`);
+
+// onUpdate accepts an optional callback and returns an RxJS Observable
+balance.onUpdate(updateBalanceView).subscribe(console.log);
+
+// Updates are reflected to the balance object automatically
+console.log(`New balance: ${balance.currency} ${balance.format}`);
+```
+
+`Stream` objects subscribe to the related calls and keep their data up-to-date at any given time, making it easier to use with `MobX observers` or any other library that can listen on variable changes.
+
+`onUpdate` accepts an optional callback, which if passed will be called with the updated abstract object (not the API response). It also always returns an `RxJS Observable` which is a stream of updates to the abstract object (again, note that this is not the response from the API).
+
+### Low-level API
+
+To interact with the API through the API calls, this is tightly coupled with the WebSocket API and will change with every change to the API, therefore is not preferred to be used directly in Front-end applications.
+
+There are two async operations available, `subscription` and `request`. A `request` is a one-off async request sent and the result is a `Promise` that resolves to the response of that request:
+
+```javascript
+// balance is the API response for current balance
+const { balance } = await api.balance();
+```
+
+On the other hand, a `subscription` is handled through two different calls: `subscribe` and `subscribeWithCallback`. The subscribe call returns an `RxJS Observable` which returns subscriptions responses or errors, as defined by the `RxJS` API. As suggested by the name, `subscribeWithCallback` calls the callback passed to it with the responses received from the API:
+
+```javascript
+// With RxJS: store the last two balance responses in an Array
+const last_two_balances = api.subscribe({ balance: 1 }).pipe(take(2), toArray()).toPromise();
+
+// Callback: print the balance responses
+api.subscribeWithCallback({ balance: 1 }, console.log);
 ```
 
 ## API Methods
