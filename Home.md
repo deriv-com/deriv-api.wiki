@@ -9,13 +9,13 @@
       - [High-level API](#high-level-api)
       - [Low-level API](#low-level-api)
     - [API Methods](#api-methods)
-        - [tickStream](#tickstream)
-        - [candleStream](#candlestream)
+        - [ticks](#ticks)
+        - [candles](#candles)
         - [contract](#contract)
         - [underlying](#underlying)
         - [account](#account)
         - [assets](#assets)
-        - [websiteStatusStream](#websitestatusstream)
+        - [websiteStatus](#websitestatus)
   - [Usage examples](#usage-examples)
     - [Short examples](#short-examples)
       - [Authenticate to an account using token](#authenticate-to-an-account-using-token)
@@ -124,13 +124,13 @@ updated instance on every update of that object either through a callback
 passed to `onUpdate()` or as an observer listening on the observable returned
 by `onUpdate()` (if no callback is specified).
 
-#### tickStream
+#### ticks
 
 ```js
 const range = { start: await api.time - 10, end: await api.time };
 
 // a ticks object you can get the ticks from or listen to updates
-const ticks = await api.tickStream('R_100');
+const ticks = await api.ticks('R_100');
 
 // By default the last 1000 ticks
 const list_of_ticks = ticks.list;
@@ -144,12 +144,12 @@ ticks.onUpdate(tick => /* updates for the ticks */);
 ticks.onUpdate().subscribe(tick => /* updates for the ticks */);
 ```
 
-#### candleStream
+#### candles
 
 ```js
 // Same as ticks, default is the last 1000 1min candle
 // either 'R_100' or { symbol: 'R_100', granularity: ... }
-const candles = await api.candleStream('R_100');
+const candles = await api.candles('R_100');
 
 const candle = candles.list.slice(-1)[0] // current
 
@@ -182,7 +182,7 @@ contract.onUpdate().subscribe(contract => {
 const underlying = await api.underlying('R_100');
 
 // You can also call ticks and candles related calls on an underlying instance
-const ticks = await underlying.tickStream();
+const ticks = await underlying.ticks();
 
 // You can create a contract from an underlying
 const contract = await underlying.contract(contract_options);
@@ -197,9 +197,9 @@ const balance = account.balance;
 // You can create a contract from an account instance
 const contract = await account.contract(contract_options);
 
-const transaction_stream = await account.transactionStream();
+const transactions = await account.transactions();
 
-transaction_stream.onUpdate(console.log)
+transactions.onUpdate(console.log)
 ```
 
 #### assets
@@ -212,12 +212,12 @@ if (!assets.underlyings.find(u => u.symbol === 'R_100').is_trading_suspended) {
 }
 ```
 
-#### websiteStatusStream
+#### websiteStatus
 
 ```js
-const website_status_stream = await api.websiteStatusStream();
+const website_status = await api.websiteStatus();
 
-website_status_stream.onUpdate(({ status, is_website_up, limits }) => {
+website_status.onUpdate(({ status, is_website_up, limits }) => {
     console.log(`Website is ${status}`);
 
     console.log('limits: %s', limits);
@@ -306,7 +306,7 @@ balance.onUpdate(({ account: { loginid }, currency, format }) => {
 ```js
 const underlying = await api.underlying('R_100');
 
-const ticks = await underlying.tickStream();
+const ticks = await underlying.ticks();
 
 ticks.onUpdate(tick => {
     // Update chart info with the new ticks
