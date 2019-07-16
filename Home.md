@@ -68,7 +68,7 @@ There are two types of abstract objects you can request from the API, `Immutable
 
 ```javascript
 // Request the balance stream from the API
-const balance = await account.balanceStream();
+const balance = await account.balance();
 
 el_balance_view.setBalance(`${balance.currency} ${balance.format}`);
 
@@ -79,9 +79,21 @@ balance.onUpdate(updateBalanceView).subscribe(console.log);
 console.log(`New balance: ${balance.currency} ${balance.format}`);
 ```
 
-`Stream` objects subscribe to the related calls and keep their data up-to-date at any given time, making it easier to use with `MobX observers` or any other library that can listen on variable changes.
+`Stream` objects subscribe to the related calls and keep their data up-to-date at any given time, making it easier to use with `MobX observables` or any other library that can listen on variable changes.
 
 `onUpdate` accepts an optional callback, which if passed will be called with the updated abstract object (not the API response). It also always returns an `RxJS Observable` which is a stream of updates to the abstract object (again, note that this is not the response from the API).
+
+`Immutable` objects don't have `onUpdate` and they're not expected to change during a normal session of the API usage:
+
+```javascript
+// Account is an Immutable object, therefore won't change
+const account = await api.acccount(token);
+
+const { loginid, email } = account;
+
+// Account also provides a balance stream
+const balance_stream = await account.balance;
+```
 
 ### Low-level API
 
