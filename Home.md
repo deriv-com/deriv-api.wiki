@@ -97,6 +97,12 @@ const balance_stream = await account.balance();
 
 ### Low-level API
 
+You'd create a low-level API instance with the same arguments as the high-level API:
+
+```js
+const api = new DerivAPIBasic({ endpoint: 'frontend.binaryws.com', lang: 'EN', app_id: 1234 });
+```
+
 To interact with the API through the API calls, this is tightly coupled with the WebSocket API and will change with every change to the API, therefore is not preferred to be used directly in Front-end applications.
 
 There are two async operations available, `subscription` and `request`. A `request` is a one-off async request sent and the result is a `Promise` that resolves to the response of that request:
