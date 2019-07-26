@@ -359,10 +359,10 @@ const { higher_lower } = underlying.trade_types; // Object
 const { basis, sessions } = higher_lower; // TradeType
 
 // If forward starting
-const { start_time_range, duration_units } = sessions[1]; // Object
+const { start_time_range, duration_units } = sessions[1]; // Session
 
 // Using durations for `now`
-const { duration_units } = sessions[0]; // Object
+const { duration_units } = sessions[0]; // Session
 
 const { min, max } = duration_units.seconds; // min and max are in seconds
 
