@@ -28,7 +28,7 @@
       - [An account object](#an-account-object)
       - [Create an underlying and get all the ticks history for showing on a chart](#create-an-underlying-and-get-all-the-ticks-history-for-showing-on-a-chart)
       - [Create a contract if trading is allowed for an underlying](#create-a-contract-if-trading-is-allowed-for-an-underlying)
-  - [Draft for TradeTypes](#draft-for-tradetypes)
+  - [Draft for ContractOptions](#draft-for-contractoptions)
   - [UML diagram of classes](#uml-diagram-of-classes)
 
 # Deriv API
@@ -349,30 +349,24 @@ if (underlying.is_trading_suspended) {
 }
 ```
 
-# Draft for TradeTypes
+# Draft for ContractOptions
 
 ```javascript
 const underlying = api.underlying('R_100');
 
-const { higher_lower } = underlying.trade_types; // Object
+const { higher_lower } = underlying.contract_options; // Object
 
-const { basis, sessions } = higher_lower; // TradeType
+const { basis, sessions } = higher_lower; // ContractOptions
 
 // If forward starting
-const { start_time_range, duration_units } = sessions[1]; // Session
+const { start_time_range, duration_units } = sessions[1]; // ContractOptions
 
 // Using durations for `now`
-const { duration_units } = sessions[0]; // Session
+const { duration_units, seconds } = sessions[0]; // ContractOptions
 
-const { min, max } = duration_units.seconds; // min and max are in seconds
-
-const seconds = duration_units.seconds; // DurationUnit
+const { duration: { min, max }, barriers: { count, high, low } } = seconds; // min and max are in seconds
 
 seconds.isValid(100);
-
-const { count, high, low, single } = seconds.barriers; // Barriers
-
-duration_units.isValid(10, 'd');
 ```
 
 # UML diagram of classes
