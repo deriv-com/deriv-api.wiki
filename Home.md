@@ -416,7 +416,7 @@ const { contract_options } = R_100;
 // To populate UI dropdowns, checkboxes, etc.
 // All contain an object containing the name of the option to the option object mapping
 const {
-  contract_categories,
+  categories,
   expiry_types,
   start_sessions,
   durations,
