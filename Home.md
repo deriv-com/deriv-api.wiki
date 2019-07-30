@@ -428,6 +428,7 @@ const {
 const {
   contract_type,
   start_type,
+  is_forward_starting,
   start_session,
   start_time, // accepts setting start time
   expiry_type,
