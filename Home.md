@@ -382,7 +382,8 @@ await api.buy(option);
 
 ### UI example (React)
 
-Each option, has a `selected` field which is 
+Each option, has a `is_selected` field which is true if the option is the current
+selected option. 
 
 ```javascript
   // in the component class
