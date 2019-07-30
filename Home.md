@@ -487,7 +487,7 @@ const { contract_options: options } = this.props;
   }
 
   Object.values(options.expiry_types).map(option => {
-    const { expiry_type, selected } = option;
+    const { expiry_type, is_selected } = option;
 
     return <input
              type="radio"
@@ -510,7 +510,7 @@ const { contract_options: options } = this.props;
     {t('Duration')}
     <dropdown>
       Object.values(options.durations).map(option => {
-        const { duration, selected } = option;
+        const { duration, is_selected } = option;
         return <option
                  selected={is_selected}
                  value={ duration.unit }
@@ -533,7 +533,7 @@ const { contract_options: options } = this.props;
 
   {t('Basis:')}
   Object.values(options.bases).map(option => {
-    const { basis, selected } = option;
+    const { basis, is_selected } = option;
     <input
       type="radio"
       name="basis"
@@ -546,7 +546,7 @@ const { contract_options: options } = this.props;
   {t('Amount')}
   <dropdown>
     Object.values(options.currencies).map(option => {
-      const { currency, selected } = option;
+      const { amount: { currency }, is_selected } = option;
 
       return <option
                selected={is_selected}
