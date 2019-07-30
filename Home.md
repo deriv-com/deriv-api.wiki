@@ -375,7 +375,7 @@ and set their desired values.
 const option = contract_options
                   .categories.higher_lower
                   .bases.stake
-                  .durations.second
+                  .durations.seconds
                   .currencies.usd;
 option.amount.value = 10;
 await api.buy(option);
