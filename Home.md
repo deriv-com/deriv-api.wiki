@@ -29,6 +29,8 @@
       - [Create an underlying and get all the ticks history for showing on a chart](#create-an-underlying-and-get-all-the-ticks-history-for-showing-on-a-chart)
       - [Create a contract if trading is allowed for an underlying](#create-a-contract-if-trading-is-allowed-for-an-underlying)
   - [Draft for ContractOptions](#draft-for-contractoptions)
+    - [Example of accessing the contract options](#Example-of-accessing-the-contract-options)
+    - [React render example](#react-render-example)
   - [UML diagram of classes](#uml-diagram-of-classes)
 
 # Deriv API
@@ -351,39 +353,73 @@ if (underlying.is_trading_suspended) {
 
 # Draft for ContractOptions
 
+Every contract option, has a few list of available options, which can be used to
+select a different configuration of a trade.
+
+For example:
+
 ```javascript
-const underlying = api.underlying('R_100');
-
-const { higher_lower } = underlying.contract_options; // Object
-
-const { basis, sessions } = higher_lower; // ContractOptions
-
-// If forward starting
-const { start_time_range, duration_units } = sessions[1]; // ContractOptions
-
-// Using durations for `now`
-const { duration_units, seconds } = sessions[0]; // ContractOptions
-
-const { duration: { min, max }, barriers: { count, high, low } } = seconds; // min and max are in seconds
-
-seconds.isValid(100);
+const option = contract_options.categories[0];
+const { category } = option;
+// assuming higher_lower is the first category in the list
+// category === 'higher_lower'
 ```
 
-# Example
+This syntax makes it easier for both UI and bots to access different categories
+and set their desired values.
 
+### Bot example
+
+```javascript
+const option = contract_options
+                  .categories.higher_lower
+                  .bases.stake
+                  .durations.second
+                  .currencies.usd;
+option.amount.value = 10;
+await api.buy(option);
+```
+
+### UI example (React)
+
+Each option, has a `selected` field which is 
+
+```javascript
+  // in the component class
+  updateOptions(option) {
+    this.setState({ option });
+  }  
+
+  // Render function
+  const { option } = this.state;
+
+  Object.values(options.categories).map(option => {
+    const { category, is_selected } = option;
+
+    return <input
+             type="radio"
+             name="contract_category"
+             value={contractCategoryToName(category)}
+             checked={ is_selected }
+             onChange={this.updateOptions(option)}
+	   />
+  });
+```
+
+## Example of accessing the contract options
 
 ```javascript
 const { contract_options } = R_100;
 
 // To populate UI dropdowns, checkboxes, etc.
-// All contain a list of options configured with different options (e.g. a list of different option for different currencies)
+// All contain an object containing the name of the option to the option object mapping
 const {
   contract_categories,
   expiry_types,
   start_sessions,
   durations,
   currencies,
-  basis_list,
+  bases,
 } = contract_options;
 
 // These are the fields that can be selected to differentiate between contract options
@@ -399,10 +435,11 @@ const {
   basis,
   currency,
   amount, // accepts setting amount values
+  is_selected, // useful for UI to mark the selected options
 } = contract_options;
 ```
 
-Example:
+## React render example
 
 ```javascript
 // in the render function
@@ -410,25 +447,25 @@ Example:
 const { contract_options: options } = this.props;
 
 <form onSubmit={ this.buy() }>
-  options.contract_categories.map(option => {
-    const { category, selected } = option;
+  Object.values(options.categories).map(option => {
+    const { category, is_selected } = option;
 
     return <input
              type="radio"
              name="contract_category"
              value={contractCategoryToName(category)}
-             checked={ selected }
+             checked={ is_selected }
              onChange={this.updateOptions(option)}
 		   />
   });
 
   <dropdown>
     {t('Start date:')}
-    options.start_sessions.map(option => {
-      const { name, selected } = option;
+    Object.values(options.start_sessions).map(option => {
+      const { name, is_selected } = option;
 
       return <option
-               { selected }
+               selected={ is_selected }
                onChange={this.updateOptions(option)}
              >
                {translateStartSession(name)}
@@ -446,14 +483,14 @@ const { contract_options: options } = this.props;
     />
   }
 
-  options.expiry_types.map(option => {
+  Object.values(options.expiry_types).map(option => {
     const { expiry_type, selected } = option;
 
     return <input
              type="radio"
              name="expiry_type"
              value={expiry_type === 'duration' ? t('Duration') : t('End time')}
-             checked={ selected }
+             checked={ is_selected }
              onChange={this.updateOptions(option)}
 		   />
   });
@@ -469,10 +506,10 @@ const { contract_options: options } = this.props;
   } else {
     {t('Duration')}
     <dropdown>
-      options.durations.map(option => {
+      Object.values(options.durations).map(option => {
         const { duration, selected } = option;
         return <option
-                 { selected }
+                 selected={is_selected}
                  value={ duration.unit }
                  onChange={this.updateOptions(option)}
                >
@@ -492,24 +529,24 @@ const { contract_options: options } = this.props;
   }
 
   {t('Basis:')}
-  options.basis_list.map(option => {
+  Object.values(options.bases).map(option => {
     const { basis, selected } = option;
     <input
       type="radio"
       name="basis"
       value={basis === 'stake' ? t('Stake') : t('Payout')}
-      checked={ selected }
+      checked={ is_selected }
       onChange={this.updateOptions(option)}
     />
   });
 
   {t('Amount')}
   <dropdown>
-    options.currencies.map(option => {
+    Object.values(options.currencies).map(option => {
       const { currency, selected } = option;
 
       return <option
-               { selected }
+               selected={is_selected}
                value={ currency }
                onChange={this.updateOptions(option)}
              >
@@ -519,7 +556,7 @@ const { contract_options: options } = this.props;
   </dropdown>
   <input type="number" min={amount.min} step="0.01" max={amount.max} value={amount.value} />
 
-  options.contract_types.map(option => {
+  Object.values(options.contract_types).map(option => {
     const { contract_type } = option;
     return <button
              type="submit"
