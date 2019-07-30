@@ -383,27 +383,30 @@ await api.buy(option);
 
 ### UI example (React)
 
-Each option, has a `is_selected` field which is true if the option is the current
-selected option. 
+Each option has its field set to the value related to that option key, overriding
+the current `contract_options` in the state should switch to the new option.
+
+Handling the change in a field (e.g. `amount.value` of an option could be handled
+by making a two-way binding with the field and the store, or by calling `forceUpdate()`
+to let React know it needs to re-render. 
 
 ```javascript
   // in the component class
-  updateOptions(option) {
-    this.state.option
-    this.setState({ option });
+  updateOptions(contract_options) {
+    this.setState({ contract_options });
   }  
 
   // Render function
-  const { option } = this.state;
+  const { contract_options } = this.state;
 
   Object.values(options.categories).map(option => {
-    const { category, is_selected } = option;
+    const { category } = option;
 
     return <input
              type="radio"
              name="contract_category"
              value={contractCategoryToName(category)}
-             checked={ is_selected }
+             checked={ category === contract_options.category }
              onChange={this.updateOptions(option)}
 	   />
   });
@@ -447,7 +450,7 @@ const {
 ```javascript
 // in the render function
 
-const { contract_options: options } = this.props;
+const { contract_options } = this.props;
 
 <form onSubmit={ this.buy() }>
   Object.values(contract_options.categories).map(option => {
