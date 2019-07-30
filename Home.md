@@ -369,6 +369,168 @@ const { duration: { min, max }, barriers: { count, high, low } } = seconds; // m
 seconds.isValid(100);
 ```
 
+# Example
+
+
+```javascript
+const { contract_options } = R_100;
+
+// To populate UI dropdowns, checkboxes, etc.
+// All contain a list of options configured with different options (e.g. a list of different option for different currencies)
+const {
+  contract_categories,
+  expiry_types,
+  start_sessions,
+  durations,
+  currencies,
+  basis_list,
+} = contract_options;
+
+// These are the fields that can be selected to differentiate between contract options
+const {
+  contract_type,
+  start_type,
+  start_session,
+  start_time, // accepts setting start time
+  expiry_type,
+  is_date_expiry,
+  expiry_time, // accepts setting expiry time
+  duration, // accepts setting duration value
+  basis,
+  currency,
+  amount, // accepts setting amount values
+} = contract_options;
+```
+
+Example:
+
+```javascript
+// in the render function
+
+const { contract_options: options } = this.props;
+
+<form onSubmit={ this.buy() }>
+  options.contract_categories.map(option => {
+    const { category, selected } = option;
+
+    return <input
+             type="radio"
+             name="contract_category"
+             value={contractCategoryToName(category)}
+             checked={ selected }
+             onChange={this.updateOptions(option)}
+		   />
+  });
+
+  <dropdown>
+    {t('Start date:')}
+    options.start_sessions.map(option => {
+      const { name, selected } = option;
+
+      return <option
+               { selected }
+               onChange={this.updateOptions(option)}
+             >
+               {translateStartSession(name)}
+  		   </option>
+    });
+  </dropdown>
+
+  if (options.is_forward_starting) {
+    {t('Start time:')}
+    <Datepicker
+	  min={options.start_time.min}
+	  max={options.start_time.max}
+	  value={options.start_time.epoch}
+      onUpdate(this.updateStartTime())
+    />
+  }
+
+  options.expiry_types.map(option => {
+    const { expiry_type, selected } = option;
+
+    return <input
+             type="radio"
+             name="expiry_type"
+             value={expiry_type === 'duration' ? t('Duration') : t('End time')}
+             checked={ selected }
+             onChange={this.updateOptions(option)}
+		   />
+  });
+
+  if (options.is_date_expiry) {
+    {t('End Time:')}
+    <Datepicker
+	  min={options.expiry_time.min}
+	  max={options.expiry_time.max}
+	  value={options.expiry_time.epoch}
+      onUpdate(this.updateEndTime())
+    />
+  } else {
+    {t('Duration')}
+    <dropdown>
+      options.durations.map(option => {
+        const { duration, selected } = option;
+        return <option
+                 { selected }
+                 value={ duration.unit }
+                 onChange={this.updateOptions(option)}
+               >
+                 {translateUnit(duration.unit)}
+			   </option>
+      });
+    </dropdown>
+
+    <input
+      type="range"
+      min={ options.duration.min }
+      max={ options.duration.max }
+      value={ options.duration.value }
+      onUpdate={this.updateDuration()}
+      class="slider"
+    />
+  }
+
+  {t('Basis:')}
+  options.basis_list.map(option => {
+    const { basis, selected } = option;
+    <input
+      type="radio"
+      name="basis"
+      value={basis === 'stake' ? t('Stake') : t('Payout')}
+      checked={ selected }
+      onChange={this.updateOptions(option)}
+    />
+  });
+
+  {t('Amount')}
+  <dropdown>
+    options.currencies.map(option => {
+      const { currency, selected } = option;
+
+      return <option
+               { selected }
+               value={ currency }
+               onChange={this.updateOptions(option)}
+             >
+               {translateCurrency(currency)}
+  		   </option>
+    });
+  </dropdown>
+  <input type="number" min={amount.min} step="0.01" max={amount.max} value={amount.value} />
+
+  options.contract_types.map(option => {
+    const { contract_type } = option;
+    return <button
+             type="submit"
+             onClick={ this.updateOptions(option) }
+           >
+             {translateContractType(contract_type)}
+           </button>
+  });
+</form>
+```
+
 # UML diagram of classes
 
 Each font face indicates a different type of field:
