@@ -359,10 +359,9 @@ select a different configuration of a trade.
 For example:
 
 ```javascript
-const option = contract_options.categories[0];
-const { category } = option;
-// assuming higher_lower is the first category in the list
+const option = contract_options.categories.higher_lower;
 // category === 'higher_lower'
+const { category } = option;
 ```
 
 This syntax makes it easier for both UI and bots to access different categories
