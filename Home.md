@@ -353,8 +353,10 @@ if (underlying.is_trading_suspended) {
 
 # Draft for ContractOptions
 
-Every contract option, has a few list of available options, which can be used to
+Every contract option, has a few objects of available options, which can be used to
 select a different configuration of a trade.
+
+The keys in those objects are ordered in a way that are suitable to show in UI.
 
 For example:
 
