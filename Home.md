@@ -464,7 +464,7 @@ const { contract_options: options } = this.props;
   <dropdown>
     {t('Start date:')}
     Object.values(options.start_sessions).map(option => {
-      const { name, is_selected } = option;
+      const { start_session, is_selected } = option;
 
       return <option
                selected={ is_selected }
