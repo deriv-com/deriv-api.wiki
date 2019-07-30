@@ -389,6 +389,7 @@ selected option.
 ```javascript
   // in the component class
   updateOptions(option) {
+    this.state.option
     this.setState({ option });
   }  
 
@@ -419,7 +420,7 @@ const {
   categories,
   expiry_types,
   start_sessions,
-  durations,
+  duration_units,
   currencies,
   bases,
 } = contract_options;
@@ -438,7 +439,6 @@ const {
   basis,
   currency,
   amount, // accepts setting amount values
-  is_selected, // useful for UI to mark the selected options
 } = contract_options;
 ```
 
@@ -450,25 +450,25 @@ const {
 const { contract_options: options } = this.props;
 
 <form onSubmit={ this.buy() }>
-  Object.values(options.categories).map(option => {
-    const { category, is_selected } = option;
+  Object.values(contract_options.categories).map(option => {
+    const { category } = option;
 
     return <input
              type="radio"
              name="contract_category"
              value={contractCategoryToName(category)}
-             checked={ is_selected }
+             checked={category contract_options.category}
              onChange={this.updateOptions(option)}
 		   />
   });
 
   <dropdown>
     {t('Start date:')}
-    Object.values(options.start_sessions).map(option => {
-      const { start_session, is_selected } = option;
+    Object.values(contract_options.start_sessions).map(option => {
+      const { start_session } = option;
 
       return <option
-               selected={ is_selected }
+               selected={ start_session === contract_options.start_session }
                onChange={this.updateOptions(option)}
              >
                {translateStartSession(name)}
@@ -476,80 +476,80 @@ const { contract_options: options } = this.props;
     });
   </dropdown>
 
-  if (options.is_forward_starting) {
+  if (contract_options.is_forward_starting) {
     {t('Start time:')}
     <Datepicker
-	  min={options.start_time.min}
-	  max={options.start_time.max}
-	  value={options.start_time.epoch}
+	  min={contract_options.start_time.min}
+	  max={contract_options.start_time.max}
+	  value={contract_options.start_time.epoch}
       onUpdate(this.updateStartTime())
     />
   }
 
-  Object.values(options.expiry_types).map(option => {
-    const { expiry_type, is_selected } = option;
+  Object.values(contract_options.expiry_types).map(option => {
+    const { expiry_type } = option;
 
     return <input
              type="radio"
              name="expiry_type"
              value={expiry_type === 'duration' ? t('Duration') : t('End time')}
-             checked={ is_selected }
+             checked={ expiry_type === contract_options.expiry_type }
              onChange={this.updateOptions(option)}
 		   />
   });
 
-  if (options.is_date_expiry) {
+  if (contract_options.is_date_expiry) {
     {t('End Time:')}
     <Datepicker
-	  min={options.expiry_time.min}
-	  max={options.expiry_time.max}
-	  value={options.expiry_time.epoch}
+	  min={contract_options.expiry_time.min}
+	  max={contract_options.expiry_time.max}
+	  value={contract_options.expiry_time.epoch}
       onUpdate(this.updateEndTime())
     />
   } else {
     {t('Duration')}
     <dropdown>
-      Object.values(options.durations).map(option => {
-        const { duration, is_selected } = option;
+      Object.values(contract_options.duration_units).map(option => {
+        const { duration: { unit } } = option;
         return <option
-                 selected={is_selected}
-                 value={ duration.unit }
+                 selected={  }
+                 value={ unit === contract_options.duration.unit }
                  onChange={this.updateOptions(option)}
                >
-                 {translateUnit(duration.unit)}
+                 {translateUnit(unit)}
 			   </option>
       });
     </dropdown>
 
     <input
       type="range"
-      min={ options.duration.min }
-      max={ options.duration.max }
-      value={ options.duration.value }
+      min={ contract_options.duration.min }
+      max={ contract_options.duration.max }
+      value={ contract_options.duration.value }
       onUpdate={this.updateDuration()}
       class="slider"
     />
   }
 
   {t('Basis:')}
-  Object.values(options.bases).map(option => {
-    const { basis, is_selected } = option;
+  Object.values(contract_options.bases).map(option => {
+    const { basis } = option;
     <input
       type="radio"
       name="basis"
       value={basis === 'stake' ? t('Stake') : t('Payout')}
-      checked={ is_selected }
+      checked={ basis === contract_options.basis }
       onChange={this.updateOptions(option)}
     />
   });
 
   {t('Amount')}
   <dropdown>
-    Object.values(options.currencies).map(option => {
-      const { amount: { currency }, is_selected } = option;
+    Object.values(contract_options.currencies).map(option => {
+      const { amount: { currency } } = option;
 
       return <option
-               selected={is_selected}
+               selected={ currency === contract_options.amount.currency }
                value={ currency }
                onChange={this.updateOptions(option)}
              >
@@ -559,7 +559,7 @@ const { contract_options: options } = this.props;
   </dropdown>
   <input type="number" min={amount.min} step="0.01" max={amount.max} value={amount.value} />
 
-  Object.values(options.contract_types).map(option => {
+  Object.values(contract_options.contract_types).map(option => {
     const { contract_type } = option;
     return <button
              type="submit"
