@@ -354,11 +354,8 @@ if (underlying.is_trading_suspended) {
 # Draft for ContractOptions
     
 The contract options is a nested object containing info about different aspects
-of a contract creation (it can be passed to `api.buy` directly or through a
-`api.proposal`).
-
-The values in this options can be used to populate various inputs in the trading
-page of FE apps.
+of a contract creation. The values in this options can be used to populate
+various inputs in the trading page of FE apps.
 
 ## Contract options structure
 
