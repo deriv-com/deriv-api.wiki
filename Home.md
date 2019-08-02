@@ -378,6 +378,11 @@ const {
               end_time: {
                   min: CustomDate,
                   max: CustomDate,
+                  barriers: {
+                      high: Barrier,
+                      low: Barrier,
+                      single: Barrier,
+                  },
               },
               duration: {
                   m: {
